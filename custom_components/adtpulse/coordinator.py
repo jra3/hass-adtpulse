@@ -29,6 +29,7 @@ ZONE_CONTEXT_PREFIX = "Zone "
 ZONE_TROUBLE_PREFIX = " Trouble"
 CONNECTION_STATUS_CONTEXT = "ConnectionStatus"
 NEXT_REFRESH_CONTEXT = "NextRefresh"
+MODE_CONTEXT = "Mode"
 
 # seconds to wait before the second attempt to log back in; it doubles after
 # each failure, up to pyadtpulse's maximum backoff
@@ -90,7 +91,9 @@ class ADTPulseDataUpdateCoordinator(DataUpdateCoordinator):
         for zone in data_to_update.updated_zones:
             self._call_listener(ZONE_CONTEXT_PREFIX + str(zone))
             self._call_listener(ZONE_CONTEXT_PREFIX + str(zone) + ZONE_TROUBLE_PREFIX)
-        for i in CONNECTION_STATUS_CONTEXT, NEXT_REFRESH_CONTEXT:
+        # PulseUpdate doesn't say whether the mode changed, so the mode entity
+        # checks on every update
+        for i in CONNECTION_STATUS_CONTEXT, NEXT_REFRESH_CONTEXT, MODE_CONTEXT:
             self._call_listener(i)
         logger.debug(
             "%s: partial async_update_listeners took %s",

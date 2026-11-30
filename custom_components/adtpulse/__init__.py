@@ -49,6 +49,7 @@ logger = logging.getLogger(__name__)
 SUPPORTED_PLATFORMS = [
     "alarm_control_panel",
     "binary_sensor",
+    "select",
     "sensor",
 ]
 

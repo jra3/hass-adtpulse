@@ -100,9 +100,34 @@ This integration supports the following options:
 ## Devices
 
 The integration provides the following devices:
-* `Alarm Panel`
+* `Alarm Panel`, with a `Mode` select (see [Modes](#modes))
 * `Gateway`
 * `Sensors for each zone`:  These include 2 entities, one for the sensor status (i.e. Open, Closed, etc).  This sensor is named binary_sensor.{zone_name}.  The other entity is for a trouble code (i.e. low battery, tamper, etc). Trouble sensors are named binary_sensor.trouble_sensor_{zone name}
+
+## Modes
+
+The alarm panel device has a `Mode` select that shows the current Pulse mode
+("At Home", "Vacation", ...) and switches it. Its options are the modes your Pulse
+account offers, read from Pulse at startup. A mode only chooses which Pulse rules and
+schedules run; it doesn't arm or disarm the panel.
+
+Switching waits until Pulse shows the new mode. If Pulse doesn't switch, the action
+fails with an error, and the select keeps showing the mode Pulse reports.
+
+```yaml
+automation:
+  - alias: "Pulse: Vacation mode when away for the week"
+    trigger:
+      platform: state
+      entity_id: input_boolean.on_vacation
+      to: "on"
+    action:
+      service: select.select_option
+      target:
+        entity_id: select.adt_alarm_panel_site_your_site_id_mode
+      data:
+        option: Vacation
+```
 
 ## Lovelace
 
