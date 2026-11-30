@@ -55,6 +55,11 @@ def get_alarm_unique_id(site: ADTPulseSite) -> str:
     return f"adt_pulse_alarm_{site.id}"
 
 
+def get_mode_unique_id(site: ADTPulseSite) -> str:
+    """Get entity unique ID for the Pulse mode select."""
+    return f"adt_pulse_mode_{site.id}"
+
+
 def zone_is_open(zone: ADTPulseZoneData) -> bool:
     """Determine if a zone is opened."""
     return zone.state != STATE_OK
