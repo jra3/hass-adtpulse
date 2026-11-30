@@ -335,13 +335,29 @@ class ADTPulseAlarm(ADTPulseEntity, AlarmControlPanelEntity):
         )
 
     @property
+    def changed_by(self) -> str | None:
+        """Return who last armed or disarmed, as ADT's event history names them.
+
+        A portal user shows as their name, a keypad user as the code's label,
+        such as "Master access code 2". None until ADT's history shows the
+        last change, and with a pyadtpulse too old to read it.
+        """
+        return getattr(self._alarm, "changed_by", None)
+
+    @property
     def extra_state_attributes(self) -> dict:
         """Return the state attributes."""
+        changed_at = getattr(self._alarm, "changed_at", None)
         return {
             "last_update_time": as_local(
                 datetime.fromtimestamp(self._alarm.last_update)
             ),
             "alarm_state": self._alarm.status,
+            "changed_at": (
+                as_local(datetime.fromtimestamp(changed_at))
+                if changed_at is not None
+                else None
+            ),
         }
 
     @property
