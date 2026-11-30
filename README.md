@@ -59,6 +59,29 @@ automation:
                else trigger.event.data.message }}
 ```
 
+### Who armed or disarmed
+
+The alarm panel's `changed_by` attribute names who last armed or disarmed, as ADT's event history records it: a portal user's name (the integration's own account when Home Assistant made the change), or a keypad code's label such as `Master access code 2`. `changed_at` is when. Both are read from ADT's history at startup and after each arm state change, and stay empty until the history shows the change, usually within a poll or two. Needs a pyadtpulse release with alarm history support.
+
+```yaml
+automation:
+  - alias: "Alarm: notify who disarmed"
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.your_adt_alarm
+        attribute: changed_by
+    conditions:
+      - condition: state
+        entity_id: alarm_control_panel.your_adt_alarm
+        state: disarmed
+      # it's cleared while ADT's history catches up; wait for the name
+      - "{{ trigger.to_state.attributes.changed_by is not none }}"
+    actions:
+      - action: notify.mobile_app_my_phone
+        data:
+          message: "Alarm disarmed by {{ trigger.to_state.attributes.changed_by }}"
+```
+
 ## Verification codes
 
 ADT Pulse requires multi-factor authentication. The first time you set up the integration, ADT emails a verification code to the contact on your account, and Home Assistant asks for it. Home Assistant then adds itself to the account's trusted devices as "Home Assistant", so later logins don't need a code.
